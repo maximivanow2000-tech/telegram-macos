@@ -1,0 +1,27 @@
+name: Photo tests
+
+on:
+  push:
+    branches: [photo-tests]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, ubuntu-24.04]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: swift-actions/setup-swift@v3
+        if: runner.os == 'Linux'
+        with:
+          swift-version: '6.2.3'
+          skip-verify-signature: true
+      - if: runner.os == 'macOS'
+        run: sudo xcode-select --switch "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+      - run: swift --version
+      - run: swift test --package-path packages/PlatformServices --filter PlatformWindowsTests
